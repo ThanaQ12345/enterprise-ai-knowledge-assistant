@@ -101,8 +101,86 @@ services = build_services(settings)
 st.markdown(
     """
     <style>
-    [data-testid="stSidebar"] { background: #0f172a; }
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+        border-right: 1px solid #334155;
+    }
+    [data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+        padding: 1.35rem 1rem 1.25rem;
+    }
     [data-testid="stSidebar"] * { color: #e2e8f0; }
+    [data-testid="stSidebar"] .stButton > button {
+        border: 1px solid #334155;
+        border-radius: 10px;
+        background: #1e293b;
+        color: #cbd5e1;
+        min-height: 2.55rem;
+        text-align: left;
+        transition: 0.18s ease;
+    }
+    [data-testid="stSidebar"] .stButton > button:hover {
+        border-color: #64748b;
+        background: #334155;
+        color: #ffffff;
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"] {
+        border-color: #2563eb;
+        background: #2563eb;
+        color: #ffffff;
+    }
+    [data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
+        border-color: #3b82f6;
+        background: #3b82f6;
+    }
+    [data-testid="stSidebar"] hr { border-color: #334155; margin: 1rem 0; }
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 0.4rem;
+    }
+    .sidebar-brand-mark {
+        display: grid;
+        place-items: center;
+        width: 2.35rem;
+        height: 2.35rem;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #ffffff;
+        font-weight: 700;
+    }
+    .sidebar-brand-name {
+        color: #ffffff;
+        font-size: 1.08rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .sidebar-brand-subtitle {
+        color: #94a3b8;
+        font-size: 0.78rem;
+        margin-top: 0.15rem;
+    }
+    .sidebar-section-title {
+        color: #94a3b8;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        margin: 0.15rem 0 0.55rem;
+        text-transform: uppercase;
+    }
+    .provider-status {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.55rem 0.7rem;
+        margin-top: 0.45rem;
+        border: 1px solid #334155;
+        border-radius: 9px;
+        background: #1e293b;
+        font-size: 0.78rem;
+    }
+    .provider-status span:last-child { color: #86efac; }
+    .provider-status.unavailable span:last-child { color: #fda4af; }
     .source-card { border: 1px solid #334155; border-radius: 10px;
                    padding: 12px; margin: 8px 0; background: #f8fafc; }
     </style>
@@ -126,24 +204,49 @@ def _ensure_conversation() -> None:
 
 
 with st.sidebar:
-    st.title("Enterprise AI")
-    st.caption("Knowledge Assistant")
-    if st.button("＋ New conversation", use_container_width=True):
+    st.markdown(
+        """
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-mark">AI</div>
+            <div>
+                <div class="sidebar-brand-name">Enterprise AI</div>
+                <div class="sidebar-brand-subtitle">Knowledge Assistant</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if st.button(
+        "＋ New conversation",
+        type="primary",
+        use_container_width=True,
+    ):
         st.session_state.conversation_id = services.chat.create_conversation()
         st.rerun()
     st.divider()
-    st.subheader("Conversations")
+    st.markdown(
+        '<div class="sidebar-section-title">Conversations</div>',
+        unsafe_allow_html=True,
+    )
     conversations = services.chat.list_conversations()
     for conversation in conversations:
         if st.button(
             conversation.title,
             key=f"conversation-{conversation.id}",
+            type=(
+                "primary"
+                if conversation.id == st.session_state.conversation_id
+                else "secondary"
+            ),
             use_container_width=True,
         ):
             st.session_state.conversation_id = conversation.id
             st.rerun()
     st.divider()
-    st.subheader("Documents")
+    st.markdown(
+        '<div class="sidebar-section-title">Documents</div>',
+        unsafe_allow_html=True,
+    )
     documents = services.documents.list_documents()
     if not documents:
         st.caption("No documents indexed.")
@@ -164,8 +267,23 @@ with st.sidebar:
         if services.provider_manager.fallback.is_configured()
         else "Unavailable"
     )
-    st.caption(f"Primary: {primary}")
-    st.caption(f"Fallback: {fallback}")
+    primary_class = " unavailable" if primary == "Unavailable" else ""
+    fallback_class = " unavailable" if fallback == "Unavailable" else ""
+    st.markdown(
+        '<div class="sidebar-section-title">AI providers</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f"""
+        <div class="provider-status{primary_class}">
+            <span>Primary</span><span>{primary}</span>
+        </div>
+        <div class="provider-status{fallback_class}">
+            <span>Fallback</span><span>{fallback}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 st.title("Enterprise AI Knowledge Assistant")
 st.caption("Grounded answers from your PDF and DOCX documents")
