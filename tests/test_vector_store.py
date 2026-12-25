@@ -63,3 +63,28 @@ def test_faiss_delete_only_document(tmp_path: Path) -> None:
 
     assert store.search(np.asarray([1, 0]), top_k=1) == []
 
+
+def test_faiss_hybrid_search_prioritizes_exact_terms(tmp_path: Path) -> None:
+    store = FaissStore(
+        tmp_path / "index.faiss", tmp_path / "metadata.json", "test-model", 2
+    )
+    store.add(
+        np.asarray([[1, 0], [0, 1]], dtype=np.float32),
+        [
+            {"document_id": "a", "filename": "a.pdf", "text": "general content"},
+            {
+                "document_id": "b",
+                "filename": "b.pdf",
+                "text": "Software Engineer | HTC Global Services | December 2020",
+            },
+        ],
+    )
+
+    results = store.search_hybrid(
+        "start date at HTC Global Services",
+        np.asarray([1, 0], dtype=np.float32),
+        top_k=1,
+    )
+
+    assert results[0]["document_id"] == "b"
+

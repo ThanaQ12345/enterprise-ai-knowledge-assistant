@@ -1,5 +1,6 @@
 """FAISS index with validated metadata."""
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -79,6 +80,51 @@ class FaissStore:
             if len(results) == top_k:
                 break
         return results
+
+    def search_hybrid(
+        self,
+        query: str,
+        vector: np.ndarray,
+        top_k: int = 4,
+        document_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        semantic_results = self.search(
+            vector,
+            top_k=max(top_k * 4, top_k),
+            document_id=document_id,
+        )
+        normalized_query = re.sub(r"[^a-z0-9]+", " ", query.lower()).strip()
+        query_terms = {
+            term
+            for term in normalized_query.split()
+            if len(term) > 2
+            and term not
+            in {"the", "and", "for", "from", "when", "where", "what", "with"}
+        }
+        lexical_matches: list[tuple[int, dict[str, Any]]] = []
+        for index, record in enumerate(self.metadata["records"]):
+            if document_id and record.get("document_id") != document_id:
+                continue
+            text = re.sub(r"[^a-z0-9]+", " ", record.get("text", "").lower())
+            matched_terms = query_terms.intersection(text.split())
+            if len(matched_terms) >= 2:
+                lexical_matches.append((len(matched_terms), record))
+
+        if not lexical_matches:
+            return semantic_results[:top_k]
+
+        lexical_matches.sort(key=lambda match: match[0], reverse=True)
+        results = [record for _, record in lexical_matches]
+        lexical_ids = {
+            (record.get("document_id"), record.get("text"))
+            for record in results
+        }
+        results.extend(
+            result
+            for result in semantic_results
+            if (result.get("document_id"), result.get("text")) not in lexical_ids
+        )
+        return results[:top_k]
 
     def delete_document(self, document_id: str) -> None:
         keep_indices = [
