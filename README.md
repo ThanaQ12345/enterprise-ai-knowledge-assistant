@@ -11,6 +11,26 @@ DOCX documents with source citations. It uses Groq as the primary LLM, OpenRoute
 as an automatic fallback, Sentence Transformers for embeddings, FAISS for vector
 search, and SQLite for conversation history.
 
+## Live demo
+
+Try the deployed application:
+
+**[Open the Enterprise AI Knowledge Assistant](https://enterprise-ai-knowledge-assistant-ld7uvdwxjwloxfvxz2wcrz.streamlit.app/)**
+
+Upload a PDF or DOCX document, ask a question, and review the answer's source
+citation.
+
+## What this project demonstrates
+
+- Modular RAG architecture with document ingestion, retrieval, LLM providers,
+  citations, and persistent conversation storage
+- Groq primary provider with OpenRouter fallback and retry handling
+- Grounded answers with filename, page/section, and excerpt citations
+- SHA-256 duplicate detection, controlled chunking, prompt-injection defenses,
+  and metadata compatibility checks
+- Docker packaging, GitHub Actions CI, and Streamlit Community Cloud deployment
+- Separation of configuration, services, database, vector storage, and UI
+
 ## Features
 
 - PDF and DOCX upload with validation and SHA-256 duplicate detection
@@ -85,13 +105,23 @@ For an inch-by-inch Windows setup and deployment walkthrough, see
 
 ```powershell
 python -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+New-Item -ItemType File .env
 ```
 
-Edit `.env` and add credentials. The application can run with no credentials for
-document indexing, but answering questions requires Groq or OpenRouter.
+Add the following settings to `.env`:
+
+```dotenv
+GROQ_API_KEY=your_groq_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
+GROQ_MODEL=llama-3.1-8b-instant
+OPENROUTER_MODEL=openai/gpt-4o-mini
+EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+```
+
+The application can run without credentials for document indexing, but
+answering questions requires Groq or OpenRouter. Never commit `.env`.
 
 ## API configuration
 
@@ -107,8 +137,8 @@ document indexing, but answering questions requires Groq or OpenRouter.
 2. Set `OPENROUTER_API_KEY`.
 3. Set `OPENROUTER_MODEL` to a currently available free-tier model.
 
-The default model IDs in `.env.example` are commonly available but should be
-verified in each provider's current model catalog before deployment.
+The default model IDs are commonly available but should be verified in each
+provider's current model catalog before deployment.
 
 ## Run locally
 
@@ -144,12 +174,12 @@ Tests use mocked providers and do not require live API keys.
 1. Push the repository to GitHub.
 2. Create a Streamlit Community Cloud app from the repository.
 3. Set the main file to `app.py`.
-4. Add `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_MODEL`, and
-   `OPENROUTER_MODEL` in Streamlit Secrets.
-5. Use `.streamlit/secrets.toml.example` as the schema.
-6. Deploy and test upload, RAG, fallback, citations, and conversation history.
+4. Add `GROQ_API_KEY` and `OPENROUTER_API_KEY` in Streamlit Secrets.
+   `GROQ_MODEL`, `OPENROUTER_MODEL`, and `EMBEDDING_MODEL` are optional;
+   the app uses built-in defaults when they are not provided.
+5. Deploy and test upload, RAG, fallback, citations, and conversation history.
 
-Live demo URL: **[Add your public Streamlit URL here](https://example.com)**
+Live demo: **[Enterprise AI Knowledge Assistant](https://enterprise-ai-knowledge-assistant-ld7uvdwxjwloxfvxz2wcrz.streamlit.app/)**
 
 The complete deployment checklist is in
 [LOCAL_SETUP_AND_DEPLOYMENT.md](LOCAL_SETUP_AND_DEPLOYMENT.md).
