@@ -13,4 +13,5 @@ data/
 *.log
 .DS_Store
 *.egg-info/
+.streamlit/secrets.toml.example
 
