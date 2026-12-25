@@ -1,0 +1,13 @@
+.git
+.github
+.env
+.streamlit/secrets.toml
+__pycache__
+.pytest_cache
+.coverage
+htmlcov
+data
+*.log
+.venv
+venv
+
