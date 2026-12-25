@@ -49,3 +49,17 @@ def test_faiss_filters_document_id(tmp_path: Path) -> None:
     result = store.search(np.asarray([1, 0]), top_k=1, document_id="b")
     assert result[0]["document_id"] == "b"
 
+
+def test_faiss_delete_only_document(tmp_path: Path) -> None:
+    store = FaissStore(
+        tmp_path / "index.faiss", tmp_path / "metadata.json", "test-model", 2
+    )
+    store.add(
+        np.asarray([[1, 0]], dtype=np.float32),
+        [{"document_id": "a", "filename": "a.pdf", "text": "a"}],
+    )
+
+    store.delete_document("a")
+
+    assert store.search(np.asarray([1, 0]), top_k=1) == []
+

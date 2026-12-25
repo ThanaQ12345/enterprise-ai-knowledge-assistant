@@ -88,11 +88,13 @@ class FaissStore:
         ]
         if len(keep_indices) == len(self.metadata["records"]):
             return
-        vectors = np.vstack(
-            [self.index.reconstruct(i) for i in keep_indices]
-        ).astype(np.float32)
+        vectors = None
+        if keep_indices:
+            vectors = np.vstack(
+                [self.index.reconstruct(i) for i in keep_indices]
+            ).astype(np.float32)
         self.index = faiss.IndexFlatIP(self.dimension)
-        if vectors.size:
+        if vectors is not None:
             self.index.add(vectors)
         self.metadata["records"] = [
             self.metadata["records"][i] for i in keep_indices

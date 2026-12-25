@@ -124,13 +124,44 @@ st.markdown(
         color: #ffffff;
     }
     [data-testid="stSidebar"] .stButton > button[kind="primary"] {
-        border-color: #2563eb;
-        background: #2563eb;
+        border-color: #64748b;
+        background: #334155;
         color: #ffffff;
     }
     [data-testid="stSidebar"] .stButton > button[kind="primary"]:hover {
-        border-color: #3b82f6;
-        background: #3b82f6;
+        border-color: #94a3b8;
+        background: #475569;
+    }
+    [data-testid="stSidebar"] [class*="st-key-new-conversation"] button {
+        border-color: #059669;
+        background: #059669;
+        color: #ffffff;
+        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22);
+    }
+    [data-testid="stSidebar"] [class*="st-key-new-conversation"] button:hover {
+        border-color: #10b981;
+        background: #10b981;
+        color: #ffffff;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+    }
+    [data-testid="stSidebar"] [class*="st-key-delete-"] button {
+        border-color: transparent;
+        background: transparent;
+        color: #64748b;
+        min-height: 2.25rem;
+        padding: 0;
+        text-align: center;
+        transition: 0.18s ease;
+    }
+    [data-testid="stSidebar"] [class*="st-key-delete-"] button:hover {
+        border-color: #475569;
+        background: #334155;
+        color: #f8fafc;
+        transform: scale(1.04);
+    }
+    [data-testid="stSidebar"] [class*="st-key-delete-"] button:focus-visible {
+        outline: 2px solid #94a3b8;
+        outline-offset: 2px;
     }
     [data-testid="stSidebar"] hr { border-color: #334155; margin: 1rem 0; }
     .sidebar-brand {
@@ -145,7 +176,7 @@ st.markdown(
         width: 2.35rem;
         height: 2.35rem;
         border-radius: 10px;
-        background: #2563eb;
+        background: #059669;
         color: #ffffff;
         font-weight: 700;
     }
@@ -216,13 +247,14 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    if st.button(
-        "＋ New conversation",
-        type="primary",
-        use_container_width=True,
-    ):
-        st.session_state.conversation_id = services.chat.create_conversation()
-        st.rerun()
+    with st.container(key="new-conversation"):
+        if st.button(
+            "＋ New conversation",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state.conversation_id = services.chat.create_conversation()
+            st.rerun()
     st.divider()
     st.markdown(
         '<div class="sidebar-section-title">Conversations</div>',
@@ -245,7 +277,7 @@ with st.sidebar:
     st.divider()
     st.markdown(
         '<div class="sidebar-section-title">Documents</div>',
-        unsafe_allow_html=True,
+        unsafe_allow_html=True
     )
     documents = services.documents.list_documents()
     if not documents:
@@ -253,9 +285,15 @@ with st.sidebar:
     for document in documents:
         col1, col2 = st.columns([4, 1])
         col1.caption(f"{document.filename} · {document.chunk_count} chunks")
-        if col2.button("×", key=f"delete-{document.document_id}", help="Delete"):
-            services.documents.delete_document(document.document_id)
-            st.rerun()
+        with col2:
+            with st.container(key=f"delete-container-{document.document_id}"):
+                if st.button(
+                    "×",
+                    key=f"delete-{document.document_id}",
+                    help="Delete",
+                ):
+                    services.documents.delete_document(document.document_id)
+                    st.rerun()
     st.divider()
     primary = (
         "Groq"
