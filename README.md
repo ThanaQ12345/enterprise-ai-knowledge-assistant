@@ -93,8 +93,20 @@ enterprise-ai-knowledge-assistant/
 
 ## Screenshots
 
-Add screenshots of the upload, chat, citation, and conversation-management views
-here after running the application.
+The screenshots below show the main workspace and the resume question-and-answer
+flow:
+
+### Main workspace
+
+![Enterprise AI Knowledge Assistant main workspace](docs/screenshots/main-workspace.png)
+
+### Question
+
+![Resume uploaded and question entered in the chat input](docs/screenshots/question.png)
+
+### Answer
+
+![Generated answer with document source citations](docs/screenshots/answer.png)
 
 ## Local installation
 
